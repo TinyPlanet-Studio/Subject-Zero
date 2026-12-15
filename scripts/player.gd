@@ -20,17 +20,43 @@ var next_progression_distance: float = 87.0
 var earnings_multiplier: float = 1.0
 var run_earnings: float = 0.0
 
+# Death
+var is_dead: bool = false
+var best_distance: float = 0.0
+
 
 func _ready() -> void:
+	add_to_group("player")
 	spawn_position = global_position
 
 
-func respawn() -> void:
-	# Add this run's earnings to the balance
+func die() -> void:
+	if is_dead:
+		return
+
+	is_dead = true
+	velocity = Vector2.ZERO
+
+	# Save best distance
+	best_distance = max(best_distance, distance_from_spawn)
+
+	# Pay earnings
 	robot_manager.money += run_earnings
 
-	print("Run earnings: $", run_earnings)
+	print("===== RUN SUMMARY =====")
+	print("Distance: ", round(distance_from_spawn))
+	print("Progression: ", progression)
+	print("Earned: $", run_earnings)
+	print("Best distance: ", round(best_distance))
 	print("Total money: $", robot_manager.money)
+
+	# Stop movement
+	animated_sprite_2d.play("idle")
+
+
+func respawn() -> void:
+	if not is_dead:
+		return
 
 	global_position = spawn_position
 	velocity = Vector2.ZERO
@@ -40,6 +66,8 @@ func respawn() -> void:
 
 	progression = 1
 	next_progression_distance = 87.0
+
+	is_dead = false
 
 	animated_sprite_2d.play("idle")
 
@@ -63,11 +91,13 @@ func update_earnings() -> void:
 
 func upgrade_earnings() -> void:
 	earnings_multiplier += 0.1
-
 	print("Earnings multiplier: ", earnings_multiplier)
 
 
 func _physics_process(delta: float) -> void:
+	if is_dead:
+		return
+
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
