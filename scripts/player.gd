@@ -1,45 +1,33 @@
-extends CharacterBody2D
+extends Node
 
-@onready var animated_sprite_2d: AnimatedSprite2D = $Animation
-@onready var jump_sound: AudioStreamPlayer2D = $JumpSound
-@onready var robot_manager = get_node("/root/RobotManager")
+var robots: Array[Dictionary] = []
 
-# Movement
-var SPEED = 300
-var JUMP_VELOCITY = -1000.0
+var money: float = 0.0
 
-# Spawn and distance
-var spawn_position: Vector2
-var distance_from_spawn: float = 0.0
+var player_distance: float = 0.0
+var player_multiplier: float = 1.0
 
-# Progression
-var progression: int = 1
-var next_progression_distance: float = 87.0
+var robot_speed: float = 50.0
+var robot_money_multiplier: float = 1.0
 
-# Earnings
-var earnings_multiplier: float = 1.0
-var run_earnings: float = 0.0
+var robot_cost: float = 100.0
+var speed_upgrade_cost: float = 50.0
+var money_upgrade_cost: float = 75.0
 
-# Death and records
-var is_dead: bool = false
-var best_distance: float = 0.0
+# Autosave
+var autosave_interval: float = 60.0
+var autosave_timer: float = 0.0
 
 
 func _ready() -> void:
-	add_to_group("player")
-	spawn_position = global_position
+	load_progress()
 
 
-func die() -> void:
-	if is_dead:
-		return
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save_progress()
 
-	is_dead = true
-	velocity = Vector2.ZERO
 
-	update_earnings()
-
-	best_distance = max(best_distance, distance_from_spawn)
-
-	# Add run earnings to balance
-	robot_manager.money += run
+func save_progress() -> void:
+	var data = {
+		"money
