@@ -20,6 +20,7 @@ var death_count: int = 0
 
 var is_dead: bool = false
 var best_distance: float = 0.0
+var fall_death_margin: float = 1200.0
 
 
 func _ready() -> void:
@@ -110,6 +111,11 @@ func upgrade_earnings() -> void:
 
 func _physics_process(delta: float) -> void:
 	if is_dead:
+		return
+
+	# Falling far below the starting platform ends the run.
+	if global_position.y > spawn_position.y + fall_death_margin:
+		die()
 		return
 
 	# Read the latest saved shop multiplier before calculating this run's earnings.
