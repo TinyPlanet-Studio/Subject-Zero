@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/game_hud.gd" id="4_hud"]
 [ext_resource type="PackedScene" path="res://scenes/spike_hazard.tscn" id="5_spikes"]
 [ext_resource type="Script" path="res://scripts/hazard_spawner.gd" id="6_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/saw_hazard.tscn" id="7_saw"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_olmbx"]
 texture = ExtResource("1_ypoqj")
@@ -324,3 +325,4 @@ script = ExtResource("4_hud")
 [node name="HazardSpawner" type="Node2D" parent="."]
 script = ExtResource("6_spawner")
 hazard_scene = ExtResource("5_spikes")
+alternate_hazard_scene = ExtResource("7_saw")
