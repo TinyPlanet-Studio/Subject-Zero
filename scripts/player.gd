@@ -104,6 +104,9 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
 
+	# Read the latest saved shop multiplier before calculating this run's earnings.
+	earnings_multiplier = robot_manager.player_multiplier
+
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
