@@ -87,7 +87,7 @@ func _make_label(parent: Node, value: String) -> Label:
 
 
 func _toggle_shop() -> void:
-	var shop := get_parent().get_node_or_null("Shop")
+	var shop := get_tree().current_scene.find_child("Shop", true, false)
 	if shop:
 		shop.visible = not shop.visible
 
