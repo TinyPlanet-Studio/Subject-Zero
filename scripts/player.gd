@@ -15,6 +15,8 @@ var next_progression_distance: float = 87.0
 
 var earnings_multiplier: float = 1.0
 var run_earnings: float = 0.0
+var run_time: float = 0.0
+var death_count: int = 0
 
 var is_dead: bool = false
 var best_distance: float = 0.0
@@ -27,6 +29,7 @@ func _ready() -> void:
 
 	var data: Dictionary = SaveManager.load_game()
 	best_distance = float(data.get("best_distance", 0.0))
+	death_count = int(data.get("death_count", 0))
 
 
 func die() -> void:
@@ -34,6 +37,7 @@ func die() -> void:
 		return
 
 	is_dead = true
+	death_count += 1
 	velocity = Vector2.ZERO
 	update_earnings()
 
@@ -43,6 +47,9 @@ func die() -> void:
 
 	robot_manager.money += run_earnings
 	robot_manager.save_progress()
+	var save_data: Dictionary = SaveManager.load_game()
+	save_data["death_count"] = death_count
+	SaveManager.save_game(save_data)
 
 	print("===== RUN SUMMARY =====")
 	print("Distance: ", round(distance_from_spawn))
@@ -53,9 +60,9 @@ func die() -> void:
 
 	animated_sprite_2d.play("idle")
 
-	var run_summary = get_tree().get_first_node_in_group("run_summary")
-	if run_summary:
-		run_summary.show_summary(self)
+	var hud = get_tree().get_first_node_in_group("game_hud")
+	if hud:
+		hud.show_summary(self)
 
 
 func save_best_distance() -> void:
@@ -72,6 +79,7 @@ func respawn() -> void:
 	velocity = Vector2.ZERO
 	distance_from_spawn = 0.0
 	run_earnings = 0.0
+	run_time = 0.0
 	progression = 1
 	next_progression_distance = 87.0
 	is_dead = false
@@ -106,6 +114,7 @@ func _physics_process(delta: float) -> void:
 
 	# Read the latest saved shop multiplier before calculating this run's earnings.
 	earnings_multiplier = robot_manager.player_multiplier
+	run_time += delta
 
 	if not is_on_floor():
 		velocity += get_gravity() * delta
@@ -116,7 +125,7 @@ func _physics_process(delta: float) -> void:
 
 	var direction := Input.get_axis("left", "right")
 	if direction:
-		velocity.x = direction * SPEED
+		velocity.x = direction * (SPEED + float(progression - 1) * 5.0)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, SPEED)
 
