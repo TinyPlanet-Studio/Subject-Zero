@@ -1,6 +1,7 @@
 extends Node2D
 
 @export var hazard_scene: PackedScene
+@export var alternate_hazard_scene: PackedScene
 @export var first_spawn_distance: float = 700.0
 @export var minimum_gap: float = 520.0
 @export var maximum_gap: float = 850.0
@@ -55,11 +56,21 @@ func _spawn_hazard() -> void:
 	if hazard_scene == null:
 		return
 
-	var hazard := hazard_scene.instantiate() as Area2D
+	var selected_scene := hazard_scene
+	if alternate_hazard_scene and int(player.get("progression")) >= 3 and randf() < 0.3:
+		selected_scene = alternate_hazard_scene
+	if selected_scene == null:
+		return
+
+	var hazard := selected_scene.instantiate() as Area2D
 	if not hazard:
 		return
 
 	var current_progression := int(player.get("progression"))
+	if hazard.has_method("configure_variant") == false:
+		hazard.global_position = Vector2(next_spawn_x, _ground_y() - 24.0)
+		return
+
 	var count := randi_range(1, 2)
 	var height := 28.0
 	if current_progression >= 3:
