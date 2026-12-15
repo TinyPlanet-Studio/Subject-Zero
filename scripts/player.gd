@@ -89,7 +89,7 @@ func respawn() -> void:
 
 
 func update_distance() -> void:
-	distance_from_spawn = spawn_position.distance_to(global_position)
+	distance_from_spawn = absf(global_position.x - spawn_position.x)
 
 
 func update_progression() -> void:
