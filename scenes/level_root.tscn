@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/shop.tscn" id="3_shop"]
 [ext_resource type="Texture2D" uid="uid://dl0ogljkjauq7" path="res://assets/images/level/Terrain (16x16).png" id="1_ypoqj"]
 [ext_resource type="PackedScene" uid="uid://oiyjwdsid8hq" path="res://scenes/player.tscn" id="2_w3gk0"]
+[ext_resource type="Script" path="res://scripts/game_hud.gd" id="4_hud"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_olmbx"]
 texture = ExtResource("1_ypoqj")
@@ -313,3 +314,7 @@ scale = Vector2(1, 1)
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
 
 [node name="Shop" parent="CanvasLayer" instance=ExtResource("3_shop")]
+
+[node name="GameHUD" type="CanvasLayer" parent="."]
+groups=["game_hud"]
+script = ExtResource("4_hud")
