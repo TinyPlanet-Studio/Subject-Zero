@@ -1,33 +1,53 @@
 extends Node
 
-var robots: Array[Dictionary] = []
-
-var money: float = 0.0
-
-var player_distance: float = 0.0
-var player_multiplier: float = 1.0
-
-var robot_speed: float = 50.0
-var robot_money_multiplier: float = 1.0
-
-var robot_cost: float = 100.0
-var speed_upgrade_cost: float = 50.0
-var money_upgrade_cost: float = 75.0
-
-# Autosave
-var autosave_interval: float = 60.0
-var autosave_timer: float = 0.0
+const SAVE_PATH := "user://savegame.json"
+const BACKUP_PATH := "user://savegame.backup.json"
 
 
-func _ready() -> void:
-	load_progress()
+func save_game(data: Dictionary) -> void:
+	# Keep the last known save as a recovery copy before replacing it.
+	if FileAccess.file_exists(SAVE_PATH) and not _read_save_file(SAVE_PATH).is_empty():
+		var source_path := ProjectSettings.globalize_path(SAVE_PATH)
+		var backup_path := ProjectSettings.globalize_path(BACKUP_PATH)
+		var backup_error := DirAccess.copy_absolute(source_path, backup_path)
+		if backup_error != OK:
+			push_warning("Could not refresh save backup: " + str(backup_error))
+
+	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if file == null:
+		push_error("Could not open save file for writing.")
+		return
+	file.store_string(JSON.stringify(data, "\t"))
+	file.close()
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		save_progress()
+func load_game() -> Dictionary:
+	var primary := _read_save_file(SAVE_PATH)
+	if not primary.is_empty():
+		return primary
+
+	var backup := _read_save_file(BACKUP_PATH)
+	if not backup.is_empty():
+		push_warning("Main save was unavailable; loaded the backup save.")
+		return backup
+	return {}
 
 
-func save_progress() -> void:
-	var data = {
-		"money
+func _read_save_file(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		push_error("Could not open save file: " + path)
+		return {}
+	var content := file.get_as_text()
+	file.close()
+	var json := JSON.new()
+	var error := json.parse(content)
+	if error != OK:
+		push_error("Invalid save JSON at %s: %s" % [path, json.get_error_message()])
+		return {}
+	if json.data is Dictionary:
+		return json.data
+	push_error("Save file does not contain a Dictionary: " + path)
+	return {}
