@@ -57,6 +57,8 @@ func _build_hud() -> void:
 	shop_button.pressed.connect(_toggle_shop)
 	root.add_child(shop_button)
 
+	_build_touch_controls(root)
+
 	summary_panel = PanelContainer.new()
 	summary_panel.set_anchors_preset(Control.PRESET_CENTER)
 	summary_panel.position = Vector2(-190, -130)
@@ -114,3 +116,43 @@ func _format_time(seconds: float) -> String:
 	var minutes := floori(seconds / 60.0)
 	var remaining := fmod(seconds, 60.0)
 	return "%02d:%05.2f" % [minutes, remaining]
+
+
+
+func _build_touch_controls(root: Control) -> void:
+	if not DisplayServer.is_touchscreen_available():
+		return
+
+	_create_touch_button(root, "◀", "left", Vector2(28, -132), Vector2(104, -52), false)
+	_create_touch_button(root, "▶", "right", Vector2(116, -132), Vector2(192, -52), false)
+	_create_touch_button(root, "JUMP", "jump", Vector2(-132, -150), Vector2(-28, -58), true)
+
+
+func _create_touch_button(root: Control, caption: String, action: String, top_left: Vector2, bottom_right: Vector2, right_anchored: bool) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = bottom_right - top_left
+	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	button.anchor_top = 1.0
+	button.anchor_bottom = 1.0
+	if right_anchored:
+		button.anchor_left = 1.0
+		button.anchor_right = 1.0
+	else:
+		button.anchor_left = 0.0
+		button.anchor_right = 0.0
+	button.offset_left = top_left.x
+	button.offset_top = top_left.y
+	button.offset_right = bottom_right.x
+	button.offset_bottom = bottom_right.y
+	button.button_down.connect(_press_touch_action.bind(action))
+	button.button_up.connect(_release_touch_action.bind(action))
+	root.add_child(button)
+
+
+func _press_touch_action(action: String) -> void:
+	Input.action_press(action)
+
+
+func _release_touch_action(action: String) -> void:
+	Input.action_release(action)
