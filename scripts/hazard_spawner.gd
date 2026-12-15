@@ -59,15 +59,16 @@ func _spawn_hazard() -> void:
 	if not hazard:
 		return
 
+	var current_progression := int(player.get("progression"))
 	var count := randi_range(1, 2)
 	var height := 28.0
-	if player.progression >= 3:
+	if current_progression >= 3:
 		count = randi_range(2, 3)
 		height = 34.0
-	if player.progression >= 6:
+	if current_progression >= 6:
 		count = randi_range(3, 4)
 		height = 40.0
-	if player.progression >= 10:
+	if current_progression >= 10:
 		count = randi_range(4, 5)
 		height = 46.0
 
