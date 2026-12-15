@@ -66,9 +66,11 @@ func _spawn_hazard() -> void:
 	if not hazard:
 		return
 
+	add_child(hazard)
 	var current_progression := int(player.get("progression"))
-	if hazard.has_method("configure_variant") == false:
+	if not hazard.has_method("configure_variant"):
 		hazard.global_position = Vector2(next_spawn_x, _ground_y() - 24.0)
+		spawned_hazards.append(hazard)
 		return
 
 	var count := randi_range(1, 2)
@@ -83,7 +85,6 @@ func _spawn_hazard() -> void:
 		count = randi_range(4, 5)
 		height = 46.0
 
-	add_child(hazard)
 	hazard.global_position = Vector2(next_spawn_x, _ground_y() - height * 0.5)
 	if hazard.has_method("configure_variant"):
 		hazard.configure_variant(count, height)
