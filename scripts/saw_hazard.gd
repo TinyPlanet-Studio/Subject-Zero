@@ -1,16 +1,22 @@
 extends Area2D
 
 @export var rotation_speed: float = 3.5
+@export var vertical_movement: float = 42.0
+@export var movement_speed: float = 1.8
 
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var visual: Polygon2D = $Visual
 
+var start_position: Vector2
+var movement_phase: float = 0.0
+
 
 func _ready() -> void:
+	start_position = position
+	movement_phase = randf_range(0.0, TAU)
 	var circle := CircleShape2D.new()
 	circle.radius = 24.0
 	collision_shape.shape = circle
-
 	var points := PackedVector2Array()
 	for index in range(16):
 		var angle := TAU * float(index) / 16.0
@@ -22,6 +28,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	visual.rotation += rotation_speed * delta
+	position.y = start_position.y + sin(Time.get_ticks_msec() / 1000.0 * movement_speed + movement_phase) * vertical_movement
 
 
 func _on_body_entered(body: Node2D) -> void:
