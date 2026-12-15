@@ -26,6 +26,12 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 
+func configure_difficulty(progression: int) -> void:
+	rotation_speed = 3.5 + float(progression) * 0.15
+	vertical_movement = minf(42.0 + float(progression) * 2.0, 90.0)
+	movement_speed = minf(1.8 + float(progression) * 0.04, 3.5)
+
+
 func _process(delta: float) -> void:
 	visual.rotation += rotation_speed * delta
 	position.y = start_position.y + sin(Time.get_ticks_msec() / 1000.0 * movement_speed + movement_phase) * vertical_movement
