@@ -6,7 +6,7 @@ const BACKUP_PATH := "user://savegame.backup.json"
 
 func save_game(data: Dictionary) -> void:
 	# Keep the last known save as a recovery copy before replacing it.
-	if FileAccess.file_exists(SAVE_PATH):
+	if FileAccess.file_exists(SAVE_PATH) and not _read_save_file(SAVE_PATH).is_empty():
 		var source_path := ProjectSettings.globalize_path(SAVE_PATH)
 		var backup_path := ProjectSettings.globalize_path(BACKUP_PATH)
 		var backup_error := DirAccess.copy_absolute(source_path, backup_path)
