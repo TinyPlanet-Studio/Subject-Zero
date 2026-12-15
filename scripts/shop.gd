@@ -17,6 +17,7 @@ func _ready() -> void:
 	player_button.pressed.connect(_on_player_upgrade)
 	close_button.pressed.connect(_on_close)
 	update_shop()
+	hide()
 
 
 func _process(_delta: float) -> void:
