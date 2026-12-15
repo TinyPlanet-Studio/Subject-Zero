@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=4 uid="uid://d1nl7r2w22wur"]
+[gd_scene load_steps=12 format=4 uid="uid://d1nl7r2w22wur"]
 
 [ext_resource type="PackedScene" path="res://scenes/shop.tscn" id="3_shop"]
 [ext_resource type="Texture2D" uid="uid://dl0ogljkjauq7" path="res://assets/images/level/Terrain (16x16).png" id="1_ypoqj"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/hazard_spawner.gd" id="6_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/saw_hazard.tscn" id="7_saw"]
 [ext_resource type="PackedScene" path="res://scenes/coin_pickup.tscn" id="8_coin"]
+[ext_resource type="Script" path="res://scripts/world_loop.gd" id="9_world_loop"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_olmbx"]
 texture = ExtResource("1_ypoqj")
@@ -328,3 +329,6 @@ script = ExtResource("6_spawner")
 hazard_scene = ExtResource("5_spikes")
 alternate_hazard_scene = ExtResource("7_saw")
 coin_scene = ExtResource("8_coin")
+
+[node name="WorldLoop" type="Node2D" parent="."]
+script = ExtResource("9_world_loop")
