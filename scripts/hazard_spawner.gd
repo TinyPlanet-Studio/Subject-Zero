@@ -8,13 +8,25 @@ extends Node2D
 @export var maximum_gap: float = 850.0
 @export var cleanup_distance: float = 500.0
 @export_range(0.0, 1.0) var coin_spawn_chance: float = 0.28
+# 0 = random every run. Any other number = the same obstacles every time.
+@export var run_seed: int = 0
 
 var player: CharacterBody2D
 var next_spawn_x: float = 0.0
 var spawned_hazards: Array[Node2D] = []
+var rng := RandomNumberGenerator.new()
+
+
+func set_run_seed(new_seed: int) -> void:
+	run_seed = new_seed
+	if run_seed == 0:
+		rng.randomize()
+	else:
+		rng.seed = run_seed
 
 
 func _ready() -> void:
+	set_run_seed(run_seed)
 	player = get_tree().get_first_node_in_group("player") as CharacterBody2D
 	if player:
 		next_spawn_x = _player_front_x() + first_spawn_distance
@@ -29,7 +41,7 @@ func _process(_delta: float) -> void:
 		return
 	while _player_front_x() + maximum_gap > next_spawn_x:
 		_spawn_hazard()
-		if coin_scene and randf() < coin_spawn_chance:
+		if coin_scene and rng.randf() < coin_spawn_chance:
 			_spawn_coin()
 		next_spawn_x += _get_spawn_gap()
 	for index in range(spawned_hazards.size() - 1, -1, -1):
@@ -46,7 +58,7 @@ func _get_spawn_gap() -> float:
 	var difficulty := clampf(float(progression - 1) * 0.035, 0.0, 0.45)
 	var gap_min := maxf(300.0, minimum_gap * (1.0 - difficulty))
 	var gap_max := maxf(gap_min + 80.0, maximum_gap * (1.0 - difficulty))
-	return randf_range(gap_min, gap_max)
+	return rng.randf_range(gap_min, gap_max)
 
 
 func _player_front_x() -> float:
@@ -69,7 +81,7 @@ func _spawn_hazard() -> void:
 		return
 	var progression := int(player.get("progression"))
 	var selected_scene := hazard_scene
-	if alternate_hazard_scene and progression >= 3 and randf() < minf(0.3 + float(progression - 3) * 0.025, 0.65):
+	if alternate_hazard_scene and progression >= 3 and rng.randf() < minf(0.3 + float(progression - 3) * 0.025, 0.65):
 		selected_scene = alternate_hazard_scene
 	var hazard := selected_scene.instantiate() as Area2D
 	if not hazard:
@@ -77,13 +89,13 @@ func _spawn_hazard() -> void:
 	var count := 1
 	var height := 28.0
 	if progression >= 3:
-		count = randi_range(2, 3)
+		count = rng.randi_range(2, 3)
 		height = 34.0
 	if progression >= 6:
-		count = randi_range(3, 4)
+		count = rng.randi_range(3, 4)
 		height = 40.0
 	if progression >= 10:
-		count = randi_range(4, 5)
+		count = rng.randi_range(4, 5)
 		height = 46.0
 	hazard.global_position = Vector2(next_spawn_x, _ground_y() - height * 0.5)
 	add_child(hazard)
@@ -98,8 +110,8 @@ func _spawn_coin() -> void:
 	var coin := coin_scene.instantiate() as Node2D
 	if not coin:
 		return
-	var height := randf_range(85.0, 155.0)
-	coin.global_position = Vector2(next_spawn_x + randf_range(-60.0, 60.0), _ground_y() - height)
+	var height := rng.randf_range(85.0, 155.0)
+	coin.global_position = Vector2(next_spawn_x + rng.randf_range(-60.0, 60.0), _ground_y() - height)
 	var progression := int(player.get("progression"))
 	coin.set("reward", 5.0 + float(progression) * 1.5)
 	add_child(coin)
