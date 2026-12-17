@@ -8,6 +8,10 @@ const FIRST_PROGRESSION_DISTANCE: float = 87.0
 const PROGRESSION_MILESTONE_INTERVAL: int = 5
 const MILESTONE_BASE_REWARD: float = 25.0
 
+# 0 = random every run. Any other number = the same run every time.
+# Use the SAME number as run_seed on the hazard spawner.
+@export var run_seed: int = 0
+
 var SPEED: float = 300.0
 var JUMP_VELOCITY: float = -1000.0
 
@@ -23,10 +27,20 @@ var is_dead: bool = false
 var best_distance: float = 0.0
 var fall_death_margin: float = 1200.0
 var claimed_milestones: Array[int] = []
+var rng := RandomNumberGenerator.new()
+
+
+func set_run_seed(new_seed: int) -> void:
+	run_seed = new_seed
+	if run_seed == 0:
+		rng.randomize()
+	else:
+		rng.seed = run_seed
 
 
 func _ready() -> void:
 	add_to_group("player")
+	set_run_seed(run_seed)
 	spawn_position = global_position
 	earnings_multiplier = robot_manager.player_multiplier
 	var data: Dictionary = SaveManager.load_game()
@@ -70,6 +84,7 @@ func save_best_distance() -> void:
 func respawn() -> void:
 	if not is_dead:
 		return
+	set_run_seed(run_seed)
 	global_position = spawn_position
 	velocity = Vector2.ZERO
 	distance_from_spawn = 0.0
@@ -91,7 +106,7 @@ func update_progression() -> void:
 	# A long frame can cross more than one threshold, so process all crossed levels.
 	while distance_from_spawn >= next_progression_distance:
 		progression += 1
-		next_progression_distance += randf_range(75.0, 150.0)
+		next_progression_distance += rng.randf_range(75.0, 150.0)
 		print("Progression: ", progression, " | Distance: ", round(distance_from_spawn))
 		_check_progression_milestone()
 
